@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @model IEnumerable<Course>
 
 @{
@@ -40,7 +40,7 @@
             <th></th>
         </tr>
         @{
-            IEnumerable<Batche> batchtable = (IEnumerable<Batche>)TempData["batches"];
+            IEnumerable<Batche> batchtable = (IEnumerable<Batche>)ViewBag.BatchTable;
             int counter = 0;
         }
 

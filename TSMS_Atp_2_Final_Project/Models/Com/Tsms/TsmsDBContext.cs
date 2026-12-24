@@ -1,14 +1,17 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Data.Entity.ModelConfiguration;
 using System.Data.Entity.ModelConfiguration.Conventions;
-using System.Linq;
-using System.Web;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
     public class TsmsDBContext : DbContext
     {
+        public TsmsDBContext(string connectionString) : base(connectionString)
+        {
+        }
+
         public DbSet<User> Users { get; set; }
         public DbSet<UserDetail> UserDetails { get; set; }
         public DbSet<Vendor> Vendors { get; set; }
@@ -25,8 +28,15 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
+            // Composite primary key: InstructorId (identity) + faculty_name
+            modelBuilder.Entity<Instructor>()
+                .HasKey(i => new { i.InstructorId, i.faculty_name });
+
+            // Keep the legacy EF 6 behaviour: the one-to-many cascade-delete
+            // convention is removed, so deletes do not cascade.
             modelBuilder.Conventions.Remove<OneToManyCascadeDeleteConvention>();
+
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

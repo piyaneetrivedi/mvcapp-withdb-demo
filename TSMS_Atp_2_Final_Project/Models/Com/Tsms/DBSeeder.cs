@@ -1,17 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Linq;
-using System.Web;
-using System.Data.Entity;
-using System.Globalization;
-using System.Data.Entity.Validation;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
-    public class DBSeeder : DropCreateDatabaseIfModelChanges<TsmsDBContext>
+    /// <summary>
+    /// Seeds the database with the legacy demo data, idempotently.
+    /// Runs only against an empty Users table (Safe to be called at every startup).
+    /// </summary>
+    public static class DBSeeder
     {
-        protected override void Seed(TsmsDBContext context)
+        /// <summary>
+        /// Seed if the database is empty. Does not delete or recreate any data.
+        /// </summary>
+        public static void Seed(TsmsDBContext context)
         {
+            if (context.Users.Any())
+            {
+                return;
+            }
+
             ///ADD USERDETAILS.......
             context.UserDetails.Add(new UserDetail() {
                 UserId = "13-2451922-2",
@@ -34,7 +41,7 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 User = new User()
                 {
                     UserId = "13-2451922-2",
-                    password = "admin",
+                    password = PasswordHasher.Hash("admin"),
                     level = "admin"
                 }
             });
@@ -60,7 +67,7 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 User = new User()
                 {
                     UserId = "13-24519-2",
-                    password = "student",
+                    password = PasswordHasher.Hash("student"),
                     level = "student"
                 }
             });
@@ -84,7 +91,7 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 heading = "ORACLE",
                 pic_path = "~/Content/img/tsms/default/oracle.png",
                 adding_date = DateTime.Now,
-                body = "Oracle Corporation is an American multinational computer technology corporation, headquartered in Redwood Shores, California. The company primarily specializes in developing and marketing database software and technology, cloud engineered systems and enterprise software productsâ€”particularly its own brands of database management systems. In 2015 Oracle was the second-largest software maker by revenue, after Microsoft.",
+                body = "Oracle Corporation is an American multinational computer technology corporation, headquartered in Redwood Shores, California. The company primarily specializes in developing and marketing database software and technology, cloud engineered systems and enterprise software products—particularly its own brands of database management systems. In 2015 Oracle was the second-largest software maker by revenue, after Microsoft.",
             });
             /////ADD COURSES..........
             context.Courses.Add(new Course()
@@ -243,27 +250,8 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 balance = 13000,
                 lastTrunsaction = DateTime.Parse("2017-05-02 00:00:00.000")
             });
-            //////END OF ADDINGS................
-            try
-            {
-                context.SaveChanges();
-            }
-            catch (DbEntityValidationException e)
-            {
-                foreach (var eve in e.EntityValidationErrors)
-                {
-                    Console.WriteLine("Entity of type \"{0}\" in state \"{1}\" has the following validation errors:",
-                        eve.Entry.Entity.GetType().Name, eve.Entry.State);
-                    foreach (var ve in eve.ValidationErrors)
-                    {
-                        Console.WriteLine("- Property: \"{0}\", Error: \"{1}\"",
-                            ve.PropertyName, ve.ErrorMessage);
-                    }
-                }
-                throw;
-            }
-
-            base.Seed(context);
+            /////////END OF ADDINGS................
+            context.SaveChanges();
         }
     }
 }

@@ -1,15 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Web;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
     public class Instructor
     {
-        [Key, Column(Order = 0)]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int InstructorId { get; set; }
         /// <summary>
@@ -48,7 +45,6 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
         /// <summary>
         /// ///////////
         /// </summary>
-        [Key, Column(Order = 1)]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Faculty Name Is Required!")]
         [MaxLength(100, ErrorMessage = "The Max Length Of Faculty Name is 200 Character!")]
         [Display(Name = "Faculty Name")]

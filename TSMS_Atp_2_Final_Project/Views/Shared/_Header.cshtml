@@ -1,12 +1,6 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
-@using System.Web
-@using System.Web.Mvc
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @{
-    UserDetail UserDetail = Session["userdetail"] as UserDetail;
-    if(UserDetail == null)
-    {
-        new RedirectResult("~/home/index");
-    }
+    UserDetail UserDetail = ViewBag.UserDetail as UserDetail;
 }
 <header data-spy="affix" class="main-header col-xs-12 no-padding">
     @* BEGIN Logo *@

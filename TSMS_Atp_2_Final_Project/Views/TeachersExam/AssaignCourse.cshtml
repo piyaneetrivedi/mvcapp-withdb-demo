@@ -1,16 +1,11 @@
-﻿@model IEnumerable<TSMS_Atp_2_Final_Project.Models.Com.Tsms.ExamAssign>
+@model IEnumerable<TSMS_Atp_2_Final_Project.Models.Com.Tsms.ExamAssign>
 
 @{
     ViewBag.Title = "AssaignStudent";
     ViewBag.Title = "ExamId";
-    Layout = "~/Views/Shared/_ExamLayout.cshtml";
 }
 
-@section Style
-{
-    <title>Student Assign</title>
-}
-@section Html{
+
 
     <h2>AssaignStudent</h2>
 
@@ -57,9 +52,7 @@
 
     </table>
     @Html.ActionLink("Back to Exam", "ExamDetail", new { id = ViewBag.ExamId })
-}
-@section Script
-{
+
     <script type="text/javascript">
       $(function ()
       {
@@ -68,4 +61,3 @@
           });
       });
     </script>
-}

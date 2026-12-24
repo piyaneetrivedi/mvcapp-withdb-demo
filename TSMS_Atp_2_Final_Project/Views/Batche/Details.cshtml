@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @model Batche
 
 @{
@@ -24,7 +24,7 @@
                 <div class="panel-body">
                     <div>
                         @Html.LabelFor(model => model.Course.vendor_heading, "Vendor Name", new { @class = "control-label" })
-                        @Html.TextBox("vendor_heading", TempData["Courses"], new { @style = "border-radius:3px;", @class = "form-control", @placeholder = Html.DisplayNameFor(m => m.Course.vendor_heading), @autocomplete = "off", @readonly = "readonly" })
+                        @Html.TextBox("vendor_heading", (string)ViewBag.CoursesName, new { @style = "border-radius:3px;", @class = "form-control", @placeholder = Html.DisplayNameFor(m => m.Course.vendor_heading), @autocomplete = "off", @readonly = "readonly" })
                     </div>
 
                     <div>

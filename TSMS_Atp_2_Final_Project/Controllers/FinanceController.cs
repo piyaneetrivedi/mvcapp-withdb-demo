@@ -1,26 +1,18 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
+using Microsoft.AspNetCore.Hosting;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 
 namespace TSMS_Atp_2_Final_Project.Controllers
 {
-    public class FinanceController : Controller
+    public class FinanceController : BaseController
     {
-        private TsmsDBContext db = new TsmsDBContext();
-
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
-        {
-            if (Session["Userid"] != null || Session["Password"] != null)
-                base.OnActionExecuting(filterContext);
-            else
-                filterContext.Result = RedirectToAction("Index", "Home");
-        }
+        public FinanceController(TsmsDBContext context, IWebHostEnvironment env) : base(context, env) { }
 
         public ActionResult Index()
         {
@@ -32,14 +24,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
 
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             return View(financeofstudent);
@@ -54,7 +46,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include="id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
+        public ActionResult Create([Bind("id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
         {
             if (ModelState.IsValid)
             {
@@ -72,12 +64,12 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
             ViewBag.batch_code = new SelectList(db.Batches, "batch_code", "name", financeofstudent.batch_code);
             ViewBag.UserId = new SelectList(db.Users, "UserId", "password", financeofstudent.UserId);
@@ -86,7 +78,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include="id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
+        public ActionResult Edit([Bind("id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
         {
             if (ModelState.IsValid)
             {
@@ -97,7 +89,6 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
             ViewBag.batch_code = new SelectList(db.Batches, "batch_code", "name", financeofstudent.batch_code);
             ViewBag.UserId = new SelectList(db.Users, "UserId", "password", financeofstudent.UserId);
-
             return View(financeofstudent);
         }
 
@@ -105,14 +96,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
 
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             return View(financeofstudent);
@@ -126,15 +117,6 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             db.Financeofstudents.Remove(financeofstudent);
             db.SaveChanges();
             return RedirectToAction("Index");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

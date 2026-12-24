@@ -1,9 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Web;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
@@ -15,7 +13,6 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
         /// <summary>
         /// /////////
         /// </summary>
-        [ForeignKey("Instructor"), Column(Order = 0)]
         [Required(ErrorMessage = "Instructor Is Required!")]
         [RegularExpression("^[0-9]*$", ErrorMessage = "Invalid id!")]
         [Display(Name = "Instructor Id")]
@@ -23,7 +20,6 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
         /// <summary>
         /// ///////
         /// </summary>
-        [ForeignKey("Instructor"), Column(Order = 1)]
         [Required(AllowEmptyStrings = false, ErrorMessage = "Faculty Name Is Required!")]
         [MaxLength(100, ErrorMessage = "The Max Length Of Faculty Name is 100 Character!")]
         [Display(Name = "Instructor Name")]

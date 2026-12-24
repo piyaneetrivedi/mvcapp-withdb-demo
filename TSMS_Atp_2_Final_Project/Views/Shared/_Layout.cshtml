@@ -1,10 +1,8 @@
-﻿@using System.Web.Optimization
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link rel="icon" href="~/Content/img/tsms/financial-literacy.gif" sizes="32x32">
     <title>
         @if (!string.IsNullOrWhiteSpace(ViewBag.Title))
         {
@@ -13,9 +11,32 @@
         AdminTSMS
     </title>
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    @Styles.Render("~/Bundles/css")
-    @Scripts.Render("~/Bundles/js")
-    @Scripts.Render("~/bundles/scripts")
+    <link href="~/Content/css/select2.css" rel="stylesheet" />
+    <link href="~/Content/css/datepicker3.css" rel="stylesheet" />
+    <link href="~/Content/css/AdminLTE.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-dialog.css" rel="stylesheet" />
+    <link href="~/Content/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/css/icheck/blue.min.css" rel="stylesheet" />
+    <link href="~/Content/Custom_Admin.css" rel="stylesheet" />
+    <link href="~/Content/css/skins/skin-blue.css" rel="stylesheet" />
+    <link href="~/Content/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+    <script src="~/Content/js/plugins/jquery/jquery-2.2.4.js"></script>
+    <script src="~/Content/js/plugins/bootstrap/bootstrap.js"></script>
+    <script src="~/Content/js/plugins/fastclick/fastclick.js"></script>
+    <script src="~/Content/js/plugins/slimscroll/jquery.slimscroll.js"></script>
+    <script src="~/Content/js/plugins/select2/select2.full.js"></script>
+    <script src="~/Content/js/plugins/moment/moment.js"></script>
+    <script src="~/Content/js/plugins/moment/combodate.js"></script>
+    <script src="~/Content/js/plugins/icheck/icheck.js"></script>
+    <script src="~/Content/js/plugins/validator/validator.js"></script>
+    <script src="~/Content/js/plugins/inputmask/jquery.inputmask.bundle.js"></script>
+    <script src="~/Content/js/app.js"></script>
+    <script src="~/Content/js/init.js"></script>
+    <script src="~/Content/datetimepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="~/Content/datetimepicker/js/bootstrap-datetimepicker.fr.js"></script>
+    <script src="~/Scripts/Custom_Login.js"></script>
+    <script src="~/Scripts/MyCustomFile.js"></script>
+    <script src="~/Scripts/jquery-ui-1.12.1.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap3-dialog/1.34.9/css/bootstrap-dialog.min.css" rel="stylesheet" type="text/css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap3-dialog/1.34.9/js/bootstrap-dialog.min.js"></script>

@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @model IEnumerable<Batche>
 
 @{
@@ -51,9 +51,9 @@
                         <th></th>
                     </tr>
                     @{
-                        IEnumerable<Studentassignbatche> studentassignbatches = TempData["studentassignbatches"] as IEnumerable<Studentassignbatche>;
-                        IEnumerable<UserDetail> userdetails = TempData["userdetails"] as IEnumerable<UserDetail>;
-                        IEnumerable<Course> coursetable = TempData["Courses"] as IEnumerable<Course>;
+                        IEnumerable<Studentassignbatche> studentassignbatches = ViewBag.StudentAssignBatches as IEnumerable<Studentassignbatche>;
+                        IEnumerable<UserDetail> userdetails = ViewBag.UserDetails as IEnumerable<UserDetail>;
+                        IEnumerable<Course> coursetable = ViewBag.Courses as IEnumerable<Course>;
                         int counter = 0;
                     }
 
@@ -145,7 +145,7 @@
                         <h4>Student List</h4>
 
                         @{
-                            UserDetail UserDetail = Session["userdetail"] as UserDetail;
+                            UserDetail UserDetail = ViewBag.UserDetail as UserDetail;
                         }
 
                         <div class="namex">

@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @model IEnumerable<UserDetail>
 
 @{
@@ -73,7 +73,7 @@
             </tr>
         </thead>
         @{
-            IEnumerable<Studentassignbatche> studentassignbatches = TempData["studentassignbatches"] as IEnumerable<Studentassignbatche>;
+            IEnumerable<Studentassignbatche> studentassignbatches = ViewBag.StudentAssignBatches as IEnumerable<Studentassignbatche>;
             int counter = 0;
         }
         @foreach (var item in Model)

@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 @model IEnumerable<TSMS_Atp_2_Final_Project.Models.Com.Tsms.Vendor>
 
 @{
@@ -34,7 +34,7 @@
         </tr>
         @{
             int counter = 1;
-            IEnumerable<Course> CourseTable = TempData["course"] as IEnumerable<Course>;
+            IEnumerable<Course> CourseTable = ViewBag.CourseTable as IEnumerable<Course>;
         }
         @foreach (var item in Model)
         {

@@ -1,4 +1,4 @@
-﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
+@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
 @model IEnumerable<Instructor>
 
 @{
@@ -74,7 +74,7 @@
             <th></th>
         </tr>
         @{
-            IEnumerable<Batche> batchtable = TempData["Batches"] as IEnumerable<Batche>;
+            IEnumerable<Batche> batchtable = ViewBag.BatchTable as IEnumerable<Batche>;
             int counter = 0;
         }
         @foreach (var item in Model)

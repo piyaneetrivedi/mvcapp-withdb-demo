@@ -1,31 +1,22 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.IO;
+using Microsoft.AspNetCore.Hosting;
 using System.Linq;
 using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Data.Entity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 
 namespace TSMS_Atp_2_Final_Project.Controllers
 {
-    public class CourseController : Controller
+    public class CourseController : BaseController
     {
-        private TsmsDBContext db = new TsmsDBContext();
-
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
-        {
-            if (Session["Userid"] != null || Session["Password"] != null)
-                base.OnActionExecuting(filterContext);
-            else
-                filterContext.Result = RedirectToAction("Index", "Home");
-        }
+        public CourseController(TsmsDBContext context, IWebHostEnvironment env) : base(context, env) { }
 
         public ActionResult Index()
         {
-            TempData["batches"] = db.Batches.ToList();
+            ViewBag.BatchTable = db.Batches.ToList();
             var courses = db.Courses.Include(c => c.Vendor);
             return View(courses.ToList());
         }
@@ -34,14 +25,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Course course = db.Courses.Find(id);
 
             if (course == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
             return View(course);
         }
@@ -54,28 +45,23 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "name,vendor_heading,code,pic_path,adding_date,details")] Course course, HttpPostedFileBase pic_path)
+        public ActionResult Create([Bind("name,vendor_heading,code,pic_path,adding_date,details")] Course course, IFormFile pic_path)
         {
             string pic = null;
             var SupportFileType = new[] { "image/gif", "image/x-png", "image/jpeg", "image/png" };
 
             if (ModelState.IsValid)
             {
-                if (SupportFileType.Contains(pic_path.ContentType.ToLower().ToString()) == false)
+                string error = ValidateImage(pic_path, SupportFileType, 5);
+                if (error != null)
                 {
-                    ModelState.AddModelError("pic_path", "Invalid File Type!");
-                    ViewBag.vendor_heading = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
-                    return View(course);
-                }
-                else if (pic_path.ContentLength > (5 * 1024 * 1024))
-                {
-                    ModelState.AddModelError("pic_path", "Max File Size Is 5 MB!");
+                    ModelState.AddModelError("pic_path", error);
                     ViewBag.vendor_heading = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
                     return View(course);
                 }
 
-                pic = Guid.NewGuid().ToString() + Path.GetFileName(pic_path.FileName);
-                string CreateNewPath = "~/Content/img/tsms/course/" + pic;
+                pic = NewImageFilename(pic_path);
+                string CreateNewPath = ImageVirtualPath("course", pic);
 
                 db.Courses.Add(new Course {
                     name = course.name,
@@ -90,17 +76,16 @@ namespace TSMS_Atp_2_Final_Project.Controllers
                     db.SaveChanges();
                     if (pic_path != null)
                     {
-                        string path = System.IO.Path.Combine(Server.MapPath("~/Content/img/tsms/course/"), pic);
-                        pic_path.SaveAs(path);
+                        WriteImage(pic_path, MapImagePath("course", pic));
                     }
                 }
-                catch(System.Data.SqlClient.SqlException e)
+                catch (System.Data.SqlClient.SqlException e)
                 {
                     ModelState.AddModelError(null, e.ToString());
                     ViewBag.vendor_heading = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
                     return View(course);
                 }
-                catch (System.Data.Entity.Infrastructure.DbUpdateException e)
+                catch (System.Data.Entity.Core.UpdateException e)
                 {
                     ModelState.AddModelError(null, e.ToString());
                     ViewBag.vendor_heading = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
@@ -117,14 +102,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Course course = db.Courses.Find(id);
 
             if (course == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             ViewBag.vendor_headingList = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
@@ -133,39 +118,33 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "Modifyedpic_path,name,vendor_heading,code,pic_path,details")] Course course, HttpPostedFileBase Modifyedpic_path)
+        public ActionResult Edit([Bind("Modifyedpic_path,name,vendor_heading,code,pic_path,details")] Course course, IFormFile Modifyedpic_path)
         {
             string pic = null;
             var SupportFileType = new[] { "image/gif", "image/x-png", "image/jpeg", "image/png" };
             Course oldcourse = db.Courses.SingleOrDefault(m => m.name == course.name);
-            string oldPath = Request.MapPath(oldcourse.pic_path);
+            string oldPath = MapWebPath(oldcourse.pic_path);
 
             if (Modifyedpic_path != null)
             {
-                if (SupportFileType.Contains(Modifyedpic_path.ContentType.ToLower().ToString()) == false)
+                string error = ValidateImage(Modifyedpic_path, SupportFileType, 5);
+                if (error != null)
                 {
-                    ModelState.AddModelError("pic_path", "Invalid File Type!");
-                    ViewBag.vendor_headingList = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
-                    return View(course);
-                }
-                else if (Modifyedpic_path.ContentLength > (5 * 1024 * 1024))
-                {
-                    ModelState.AddModelError("pic_path", "Max File Size Is 5 MB!");
+                    ModelState.AddModelError("pic_path", error);
                     ViewBag.vendor_headingList = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
                     return View(course);
                 }
 
-                pic = Guid.NewGuid().ToString() + Path.GetFileName(Modifyedpic_path.FileName);
-                string CreateNewPath = "~/Content/img/tsms/course/" + pic;
+                pic = NewImageFilename(Modifyedpic_path);
 
                 oldcourse.vendor_heading = course.vendor_heading;
                 oldcourse.code = course.code;
-                oldcourse.pic_path = CreateNewPath;
+                oldcourse.pic_path = ImageVirtualPath("course", pic);
                 oldcourse.details = course.details;
             }
             else
             {
-                TryUpdateModel(oldcourse, new string[] { "name", "vendor_heading", "code", "pic_path", "details" });
+                CopyListedProperties(oldcourse, course, new[] { "name", "vendor_heading", "code", "pic_path", "details" });
             }
             if (ModelState.IsValid)
             {
@@ -174,12 +153,11 @@ namespace TSMS_Atp_2_Final_Project.Controllers
                     db.SaveChanges();
                     if (Modifyedpic_path != null)
                     {
-                        if (System.IO.File.Exists(oldPath))
+                        if (!string.IsNullOrEmpty(oldPath) && System.IO.File.Exists(oldPath))
                         {
                             System.IO.File.Delete(oldPath);
                         }
-                        string path = Path.Combine(Server.MapPath("~/Content/img/tsms/course/"), pic);
-                        Modifyedpic_path.SaveAs(path);
+                        WriteImage(Modifyedpic_path, MapImagePath("course", pic));
                     }
                     return RedirectToAction("Index");
                 }
@@ -189,7 +167,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
                     ViewBag.vendor_headingList = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
                     return View(course);
                 }
-                catch (System.Data.Entity.Infrastructure.DbUpdateException ex)
+                catch (System.Data.Entity.Core.UpdateException ex)
                 {
                     ModelState.AddModelError("", ex.ToString());
                     ViewBag.vendor_headingList = new SelectList(db.Vendors, "heading", "heading", course.vendor_heading);
@@ -205,14 +183,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Course course = db.Courses.Find(id);
 
             if (course == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             return View(course);
@@ -226,21 +204,9 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             db.Courses.Remove(course);
             if (db.SaveChanges() > 0)
             {
-                if (System.IO.File.Exists(Request.MapPath(course.pic_path)))
-                {
-                    System.IO.File.Delete(Request.MapPath(course.pic_path));
-                }
+                DeleteFile(course.pic_path);
             }
             return RedirectToAction("Index");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

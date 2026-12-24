@@ -1,31 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
+using Microsoft.AspNetCore.Hosting;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 
 namespace TSMS_Atp_2_Final_Project.Controllers
 {
-    public class BatcheController : Controller
+    public class BatcheController : BaseController
     {
-        private TsmsDBContext db = new TsmsDBContext();
-
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
-        {
-            if (Session["Userid"] != null || Session["Password"] != null)
-                base.OnActionExecuting(filterContext);
-            else
-                filterContext.Result = RedirectToAction("Index", "Home");
-        }
+        public BatcheController(TsmsDBContext context, IWebHostEnvironment env) : base(context, env) { }
 
         public ActionResult Index()
         {
-            TempData["studentassignbatches"] = db.Studentassignbatches.ToList();
-            TempData["userdetails"] = db.UserDetails.ToList();
+            ViewBag.StudentAssignBatches = db.Studentassignbatches.ToList();
+            ViewBag.UserDetails = db.UserDetails.ToList();
             var batches = db.Batches.Include(b => b.Course);
             return View(batches.ToList());
         }
@@ -36,14 +28,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             var studentid = (from a in db.Studentassignbatches
                              where a.batch_code == batchcode
                              select new { a.UserId });
-            return Json(studentid, JsonRequestBehavior.DenyGet);
+            return Json(studentid);
         }
 
         [HttpPost]
         public JsonResult UserDetailsAsUserId(string UserId)
         {
             var UserDetails = db.UserDetails.SingleOrDefault(x => x.UserId == UserId);
-            return Json(UserDetails, JsonRequestBehavior.DenyGet);
+            return Json(UserDetails);
         }
 
         [HttpGet]
@@ -51,17 +43,17 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
-            TempData["Courses"] = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
+            ViewBag.CoursesName = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
             return View(batche);
         }
 
@@ -76,11 +68,11 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include="batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
+        public ActionResult Create([Bind("batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
         {
             if (ModelState.IsValid)
             {
-                if(batche.admission_last_date >= batche.batch_starting_date)
+                if (batche.admission_last_date >= batche.batch_starting_date)
                 {
                     ModelState.AddModelError("admission_last_date", "Admission Last Date Cant Be Same As Batch Starting Date Or Greater Than Batch Starting Date!");
                     ViewBag.Day7 = MyCustomFunctions.Day7();
@@ -106,14 +98,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             ViewBag.Day7 = MyCustomFunctions.Day7();
@@ -125,7 +117,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include="batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
+        public ActionResult Edit([Bind("batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
         {
             if (ModelState.IsValid)
             {
@@ -143,17 +135,17 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return BadRequest();
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
-            TempData["Courses"] = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
+            ViewBag.CoursesName = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
             ViewBag.vendor_headingList = new SelectList(db.Courses, "vendor_heading", "vendor_heading");
             return View(batche);
         }
@@ -166,15 +158,6 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             db.Batches.Remove(batche);
             db.SaveChanges();
             return RedirectToAction("Index");
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
         }
     }
 }

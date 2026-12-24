@@ -1,12 +1,8 @@
-﻿@model TSMS_Atp_2_Final_Project.Models.Com.Tsms.Exam
+@model TSMS_Atp_2_Final_Project.Models.Com.Tsms.Exam
 
 @{
-    Layout = "~/Views/Shared/_ExamLayout.cshtml";
 }
-@section Style{
-    <title>CreateExam</title>
-}
-@section Html{
+
     @using (Html.BeginForm()) 
     {
         @Html.AntiForgeryToken()
@@ -101,10 +97,7 @@
     <div>
         @Html.ActionLink("Back to List", "Index")
     </div>
-}
 
-@section Script
-{
     <script type="text/javascript">
       $(function ()
       {
@@ -118,4 +111,3 @@
           $('#FinishTime').timepicker();
       });
     </script>
-}

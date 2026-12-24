@@ -1,19 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Mvc;
-using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
-using System.Net;
-using System.Web.Caching;
-using System.Dynamic;
 using System.IO;
+using System.Linq;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
-    public class MyCustomFunctions : Controller
+    public class MyCustomFunctions
     {
-        internal static string ValidateFile(HttpPostedFileBase file, string foldertosave, string [] minetypevalidation, int filesize)
+        internal static string ValidateFile(IFormFile file, string foldertosave, string[] minetypevalidation, int filesize)
         {
             string CreateNewPath = null;
             if (file != null)
@@ -24,7 +20,7 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 {
                     return "Invalid File Type!";
                 }
-                else if (file.ContentLength > (filesize * 1024*1024))
+                else if (file.Length > (filesize * 1024 * 1024))
                 {
                     return "Max File Size Is 5 MB!";
                 }
@@ -32,19 +28,7 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
             return CreateNewPath;
         }
 
-        //internal void SaveNewAndRemoveOldFile(HttpPostedFileBase file, string foldertosave, string oldfilepath)
-        //{
-        //    string pic = Guid.NewGuid().ToString() + Path.GetFileName(file.FileName);
-        //    string CreateNewPath = "~/Content/img/tsms/"+foldertosave+"/" + pic;
-        //    if (System.IO.File.Exists(oldfilepath))
-        //    {
-        //        System.IO.File.Delete(oldfilepath);
-        //    }
-        //    string path = Path.Combine(Server.MapPath("~/Content/img/tsms/course/"), pic);
-        //    file.SaveAs(path);
-        //}
-
-        internal static List<SelectListItem> UserActivity ()
+        internal static List<SelectListItem> UserActivity()
         {
             List<SelectListItem> user_active = new List<SelectListItem>
             {
@@ -95,6 +79,5 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 
             return userid;
         }
-
     }
 }
