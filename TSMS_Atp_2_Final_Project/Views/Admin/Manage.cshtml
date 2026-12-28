@@ -34,7 +34,7 @@
         </tr>
         @{
             int counter = 1;
-            IEnumerable<Course> CourseTable = TempData["course"] as IEnumerable<Course>;
+            IEnumerable<Course> CourseTable = ViewBag.course as IEnumerable<Course>;
         }
         @foreach (var item in Model)
         {

@@ -4,46 +4,63 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 
 namespace TSMS_Atp_2_Final_Project.Controllers
 {
+    [Authorize]
     public class BatcheController : Controller
     {
-        private TsmsDBContext db = new TsmsDBContext();
+        private readonly TsmsDBContext db;
 
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        public BatcheController(TsmsDBContext db)
         {
-            if (Session["Userid"] != null || Session["Password"] != null)
-                base.OnActionExecuting(filterContext);
-            else
-                filterContext.Result = RedirectToAction("Index", "Home");
+            this.db = db;
         }
+
 
         public ActionResult Index()
         {
-            TempData["studentassignbatches"] = db.Studentassignbatches.ToList();
-            TempData["userdetails"] = db.UserDetails.ToList();
+            ViewBag.studentassignbatches = db.Studentassignbatches.ToList();
+            ViewBag.userdetails = db.UserDetails.ToList();
             var batches = db.Batches.Include(b => b.Course);
             return View(batches.ToList());
         }
 
-        [HttpPost]
-        public JsonResult Getdata(string batchcode)
+        /// <summary>Body of the JSON request posted by ShowBatchCode() in MyCustomFile.js.</summary>
+        public class BatchCodeRequest
         {
-            var studentid = (from a in db.Studentassignbatches
-                             where a.batch_code == batchcode
-                             select new { a.UserId });
-            return Json(studentid, JsonRequestBehavior.DenyGet);
+            public string batchcode { get; set; }
+        }
+
+        /// <summary>Body of the JSON request posted by addStudentToTable() in MyCustomFile.js.</summary>
+        public class UserIdRequest
+        {
+            public string UserId { get; set; }
         }
 
         [HttpPost]
-        public JsonResult UserDetailsAsUserId(string UserId)
+        public JsonResult Getdata([FromBody] BatchCodeRequest request)
         {
+            string batchcode = request?.batchcode;
+            var studentid = (from a in db.Studentassignbatches
+                             where a.batch_code == batchcode
+                             select new { a.UserId }).ToList();
+            return Json(studentid);
+        }
+
+        [HttpPost]
+        public JsonResult UserDetailsAsUserId([FromBody] UserIdRequest request)
+        {
+            string UserId = request?.UserId;
             var UserDetails = db.UserDetails.SingleOrDefault(x => x.UserId == UserId);
-            return Json(UserDetails, JsonRequestBehavior.DenyGet);
+            return Json(UserDetails);
         }
 
         [HttpGet]
@@ -51,14 +68,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             TempData["Courses"] = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
@@ -76,7 +93,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include="batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
+        public ActionResult Create([Bind("batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
         {
             if (ModelState.IsValid)
             {
@@ -106,14 +123,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             ViewBag.Day7 = MyCustomFunctions.Day7();
@@ -125,7 +142,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include="batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
+        public ActionResult Edit([Bind("batch_code,name,batch_starting_date,admission_last_date,room_number,faculty_name,amount,details,routine")] Batche batche)
         {
             if (ModelState.IsValid)
             {
@@ -143,14 +160,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
 
             Batche batche = db.Batches.Find(id);
 
             if (batche == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             TempData["Courses"] = db.Courses.Where(x => x.name == batche.name).Select(x => x.vendor_heading).First();
@@ -168,13 +185,5 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             return RedirectToAction("Index");
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
-        }
     }
 }

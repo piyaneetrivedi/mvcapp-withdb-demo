@@ -3,12 +3,20 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using System.Linq;
-using System.Web;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
+    [DbConfigurationType(typeof(TsmsDbConfiguration))]
     public class TsmsDBContext : DbContext
     {
+        /// <summary>
+        /// Uses the configured connection string. When none is configured the context name is used, as the old
+        /// parameterless context did (Entity Framework then builds the connection with its default connection factory).
+        /// </summary>
+        public TsmsDBContext(string connectionString) : base(string.IsNullOrWhiteSpace(connectionString) ? nameof(TsmsDBContext) : connectionString)
+        {
+        }
+
         public DbSet<User> Users { get; set; }
         public DbSet<UserDetail> UserDetails { get; set; }
         public DbSet<Vendor> Vendors { get; set; }

@@ -4,23 +4,26 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 
 namespace TSMS_Atp_2_Final_Project.Controllers
 {
+    [Authorize]
     public class FinanceController : Controller
     {
-        private TsmsDBContext db = new TsmsDBContext();
+        private readonly TsmsDBContext db;
 
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        public FinanceController(TsmsDBContext db)
         {
-            if (Session["Userid"] != null || Session["Password"] != null)
-                base.OnActionExecuting(filterContext);
-            else
-                filterContext.Result = RedirectToAction("Index", "Home");
+            this.db = db;
         }
+
 
         public ActionResult Index()
         {
@@ -32,14 +35,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
 
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
 
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             return View(financeofstudent);
@@ -54,7 +57,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include="id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
+        public ActionResult Create([Bind("id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
         {
             if (ModelState.IsValid)
             {
@@ -72,12 +75,12 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
             ViewBag.batch_code = new SelectList(db.Batches, "batch_code", "name", financeofstudent.batch_code);
             ViewBag.UserId = new SelectList(db.Users, "UserId", "password", financeofstudent.UserId);
@@ -86,7 +89,7 @@ namespace TSMS_Atp_2_Final_Project.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include="id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
+        public ActionResult Edit([Bind("id,UserId,batch_code,debit,credit,balance,lastTrunsaction")] Financeofstudent financeofstudent)
         {
             if (ModelState.IsValid)
             {
@@ -105,14 +108,14 @@ namespace TSMS_Atp_2_Final_Project.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return StatusCode((int)HttpStatusCode.BadRequest);
             }
 
             Financeofstudent financeofstudent = db.Financeofstudents.Find(id);
 
             if (financeofstudent == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             return View(financeofstudent);
@@ -128,13 +131,5 @@ namespace TSMS_Atp_2_Final_Project.Controllers
             return RedirectToAction("Index");
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
-        }
     }
 }

@@ -1,19 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TSMS_Atp_2_Final_Project.Models.Com.Tsms;
 using System.Net;
-using System.Web.Caching;
 using System.Dynamic;
 using System.IO;
 
 namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
 {
-    public class MyCustomFunctions : Controller
+    public static class MyCustomFunctions
     {
-        internal static string ValidateFile(HttpPostedFileBase file, string foldertosave, string [] minetypevalidation, int filesize)
+        internal static string ValidateFile(IFormFile file, string foldertosave, string [] minetypevalidation, int filesize)
         {
             string CreateNewPath = null;
             if (file != null)
@@ -24,12 +24,32 @@ namespace TSMS_Atp_2_Final_Project.Models.Com.Tsms
                 {
                     return "Invalid File Type!";
                 }
-                else if (file.ContentLength > (filesize * 1024*1024))
+                else if (file.Length > ((long)filesize * 1024 * 1024))
                 {
                     return "Max File Size Is 5 MB!";
                 }
             }
             return CreateNewPath;
+        }
+
+        /// <summary>
+        /// Maps an application relative path such as "~/Content/img/tsms/admin/x.png" to the file system path under wwwroot
+        /// (replaces Server.MapPath and Request.MapPath).
+        /// </summary>
+        internal static string MapPath(IWebHostEnvironment env, string virtualPath)
+        {
+            string relative = (virtualPath ?? string.Empty).TrimStart('~').TrimStart('/', '\\');
+            return Path.Combine(env.WebRootPath, relative.Replace('/', Path.DirectorySeparatorChar));
+        }
+
+        /// <summary>Saves an uploaded file to the given path (replaces HttpPostedFileBase.SaveAs).</summary>
+        internal static void SaveFile(IFormFile file, string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            using (FileStream stream = new FileStream(path, FileMode.Create))
+            {
+                file.CopyTo(stream);
+            }
         }
 
         //internal void SaveNewAndRemoveOldFile(HttpPostedFileBase file, string foldertosave, string oldfilepath)

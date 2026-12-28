@@ -74,7 +74,7 @@
             <th></th>
         </tr>
         @{
-            IEnumerable<Batche> batchtable = TempData["Batches"] as IEnumerable<Batche>;
+            IEnumerable<Batche> batchtable = ViewBag.Batches as IEnumerable<Batche>;
             int counter = 0;
         }
         @foreach (var item in Model)

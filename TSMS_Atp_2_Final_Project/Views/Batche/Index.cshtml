@@ -51,8 +51,8 @@
                         <th></th>
                     </tr>
                     @{
-                        IEnumerable<Studentassignbatche> studentassignbatches = TempData["studentassignbatches"] as IEnumerable<Studentassignbatche>;
-                        IEnumerable<UserDetail> userdetails = TempData["userdetails"] as IEnumerable<UserDetail>;
+                        IEnumerable<Studentassignbatche> studentassignbatches = ViewBag.studentassignbatches as IEnumerable<Studentassignbatche>;
+                        IEnumerable<UserDetail> userdetails = ViewBag.userdetails as IEnumerable<UserDetail>;
                         IEnumerable<Course> coursetable = TempData["Courses"] as IEnumerable<Course>;
                         int counter = 0;
                     }
@@ -143,10 +143,6 @@
                             }
                         </select>
                         <h4>Student List</h4>
-
-                        @{
-                            UserDetail UserDetail = Session["userdetail"] as UserDetail;
-                        }
 
                         <div class="namex">
                             <div class="table-responsive">

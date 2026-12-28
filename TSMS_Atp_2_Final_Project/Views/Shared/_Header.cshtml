@@ -1,8 +1,8 @@
 ﻿@using TSMS_Atp_2_Final_Project.Models.Com.Tsms
-@using System.Web
-@using System.Web.Mvc
+@using Microsoft.AspNetCore.Mvc
+@inject TsmsDBContext Db
 @{
-    UserDetail UserDetail = Session["userdetail"] as UserDetail;
+    UserDetail UserDetail = User.Identity.IsAuthenticated ? Db.UserDetails.Find(User.GetUserDetailId()) : null;
     if(UserDetail == null)
     {
         new RedirectResult("~/home/index");
